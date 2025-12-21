@@ -12,54 +12,48 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - msystem: MINGW64
-            msys2_package_prefix: mingw-w64-x86_64
-          - msystem: MINGW32
-            msys2_package_prefix: mingw-w64-i686
-
-    defaults:
-      run:
-        shell: msys2 {0}
+          - arch: x64
+            choco_args: ""
+            mingw_bin: C:\\ProgramData\\chocolatey\\lib\\mingw\\tools\\install\\mingw64\\bin
+          - arch: x86
+            choco_args: "--x86"
+            mingw_bin: C:\\ProgramData\\chocolatey\\lib\\mingw\\tools\\install\\mingw32\\bin
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup MSYS2
-        uses: msys2/setup-msys2@v2
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
         with:
-          msystem: ${{ matrix.msystem }}
-          update: true
-          cache: true
-          install: >-
-            git
-            make
-            ${{ matrix.msys2_package_prefix }}-gcc
-            ${{ matrix.msys2_package_prefix }}-ruby
+          ruby-version: '3.1'
+
+      - name: Install MinGW
+        run: |
+          choco install mingw -y --force ${{ matrix.choco_args }}
+
+      - name: Add MinGW to PATH
+        run: |
+          echo "${{ matrix.mingw_bin }}" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
       - name: Cache mruby checkout
         uses: actions/cache@v4
         with:
           path: tmp/mruby
-          key: mruby-${{ matrix.msystem }}-${{ hashFiles('run_test.rb') }}
+          key: mruby-${{ matrix.arch }}-${{ hashFiles('run_test.rb') }}
           restore-keys: |
-            mruby-${{ matrix.msystem }}-
+            mruby-${{ matrix.arch }}-
 
       - name: Cache mruby build
         uses: actions/cache@v4
         with:
           path: tmp/mruby/build
-          key: mruby-build-${{ matrix.msystem }}-${{ hashFiles('run_test.rb') }}
+          key: mruby-build-${{ matrix.arch }}-${{ hashFiles('run_test.rb') }}
           restore-keys: |
-            mruby-build-${{ matrix.msystem }}-
+            mruby-build-${{ matrix.arch }}-
 
       - name: Build and test
         env:
           MRUBY_PROCESS_REPO: dsisnero/mruby-process
         run: |
-          mruby_dir=tmp/mruby
-          if [ ! -d "$mruby_dir" ]; then
-            git clone https://github.com/mruby/mruby.git "$mruby_dir"
-          fi
-          cd "$mruby_dir"
-          MRUBY_CONFIG="$(cygpath -m "$GITHUB_WORKSPACE/run_test.rb")" ruby minirake all test
+          ruby run_test.rb

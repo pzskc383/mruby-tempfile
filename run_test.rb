@@ -11,12 +11,16 @@ if __FILE__ == $0
   build_args = ARGV
   build_args = ['all', 'test']  if build_args.nil? or build_args.empty?
 
-  Dir.mkdir 'tmp'  unless File.exist?('tmp')
+  Dir.mkdir 'tmp'  unless Dir.exist?('tmp')
   unless File.exist?(dir)
-    system "git clone #{repository} #{dir}"
+    system('git', 'clone', repository, dir) || exit(false)
   end
 
-  exit system(%Q[cd #{dir}; MRUBY_CONFIG=#{File.expand_path __FILE__} ruby minirake #{build_args.join(' ')}])
+  result = Dir.chdir(dir) do
+    env = { 'MRUBY_CONFIG' => File.expand_path(__FILE__) }
+    system(env, 'ruby', 'minirake', *build_args)
+  end
+  exit result
 end
 
 MRuby::Build.new do |conf|
