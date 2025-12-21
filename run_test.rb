@@ -10,6 +10,7 @@ if __FILE__ == $0
 
   build_args = ARGV
   build_args = ['all', 'test']  if build_args.nil? or build_args.empty?
+  config_path = File.expand_path(__FILE__)
 
   Dir.mkdir 'tmp'  unless Dir.exist?('tmp')
   unless File.exist?(dir)
@@ -17,7 +18,7 @@ if __FILE__ == $0
   end
 
   result = Dir.chdir(dir) do
-    env = { 'MRUBY_CONFIG' => File.expand_path(__FILE__) }
+    env = { 'MRUBY_CONFIG' => config_path }
     system(env, 'ruby', 'minirake', *build_args)
   end
   exit result
