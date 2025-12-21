@@ -54,6 +54,8 @@ jobs:
             mruby-build-${{ matrix.msystem }}-
 
       - name: Build and test
+        env:
+          MRUBY_PROCESS_REPO: dsisnero/mruby-process
         run: |
           mruby_dir=tmp/mruby
           if [ ! -d "$mruby_dir" ]; then

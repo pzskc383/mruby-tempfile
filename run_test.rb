@@ -24,6 +24,10 @@ MRuby::Build.new do |conf|
   conf.gembox 'default'
 
   conf.gem File.expand_path(File.dirname(__FILE__))
+  process_repo = ENV['MRUBY_PROCESS_REPO']
+  if process_repo && !process_repo.empty?
+    conf.gem github: process_repo
+  end
 
   conf.enable_test
 end
