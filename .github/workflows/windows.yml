@@ -6,6 +6,33 @@ on:
   workflow_dispatch:
 
 jobs:
+  ubuntu:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.1'
+
+      - name: Cache mruby
+        uses: actions/cache@v4
+        with:
+          path: |
+            tmp/mruby
+            tmp/mruby/build
+          key: mruby-ubuntu-${{ hashFiles('run_test.rb') }}
+          restore-keys: |
+            mruby-ubuntu-
+
+      - name: Build and test
+        env:
+          MRUBY_PROCESS_REPO: dsisnero/mruby-process
+        run: |
+          ruby run_test.rb
+
   build:
     runs-on: windows-latest
     strategy:
