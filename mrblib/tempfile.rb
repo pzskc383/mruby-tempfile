@@ -47,8 +47,9 @@ class Tempfile < File
     path
   end
 
-  def close(real=false)
-    super
+  def close(*args)
+    real = args.empty? ? false : args[0]
+    super()
     delete if real
 
     nil
