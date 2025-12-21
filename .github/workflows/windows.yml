@@ -55,4 +55,9 @@ jobs:
 
       - name: Build and test
         run: |
-          ruby run_test.rb
+          mruby_dir=tmp/mruby
+          if [ ! -d "$mruby_dir" ]; then
+            git clone https://github.com/mruby/mruby.git "$mruby_dir"
+          fi
+          cd "$mruby_dir"
+          MRUBY_CONFIG="$(cygpath -m "$GITHUB_WORKSPACE/run_test.rb")" ruby minirake all test
