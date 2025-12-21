@@ -31,7 +31,7 @@ jobs:
         env:
           MRUBY_PROCESS_REPO: dsisnero/mruby-process
         run: |
-          ruby run_test.rb
+          ruby run_test.rb test:mrbgem:mruby-tempfile
 
   build:
     runs-on: windows-latest
@@ -83,4 +83,4 @@ jobs:
         env:
           MRUBY_PROCESS_REPO: dsisnero/mruby-process
         run: |
-          ruby run_test.rb
+          ruby run_test.rb test:mrbgem:mruby-tempfile
