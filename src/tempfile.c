@@ -5,6 +5,9 @@
 */
 #include <sys/types.h>
 #include <sys/stat.h>
+#ifdef _WIN32
+#include <process.h>
+#endif
 #include <unistd.h>
 
 #include <errno.h>
@@ -18,6 +21,14 @@
 #include "mruby/string.h"
 #include "mruby/value.h"
 #include "mruby/variable.h"
+
+#ifndef S_ISVTX
+#define S_ISVTX 0
+#endif
+
+#ifdef _WIN32
+#define getpid _getpid
+#endif
 
 
 static void mrb_tempfile_path_free(mrb_state *, void *);
