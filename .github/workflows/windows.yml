@@ -1,0 +1,58 @@
+name: Windows Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - msystem: MINGW64
+            msys2_package_prefix: mingw-w64-x86_64
+          - msystem: MINGW32
+            msys2_package_prefix: mingw-w64-i686
+
+    defaults:
+      run:
+        shell: msys2 {0}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup MSYS2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: ${{ matrix.msystem }}
+          update: true
+          cache: true
+          install: >-
+            git
+            make
+            ${{ matrix.msys2_package_prefix }}-gcc
+            ${{ matrix.msys2_package_prefix }}-ruby
+
+      - name: Cache mruby checkout
+        uses: actions/cache@v4
+        with:
+          path: tmp/mruby
+          key: mruby-${{ matrix.msystem }}-${{ hashFiles('run_test.rb') }}
+          restore-keys: |
+            mruby-${{ matrix.msystem }}-
+
+      - name: Cache mruby build
+        uses: actions/cache@v4
+        with:
+          path: tmp/mruby/build
+          key: mruby-build-${{ matrix.msystem }}-${{ hashFiles('run_test.rb') }}
+          restore-keys: |
+            mruby-build-${{ matrix.msystem }}-
+
+      - name: Build and test
+        run: |
+          ruby run_test.rb
