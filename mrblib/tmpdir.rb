@@ -43,9 +43,19 @@ class Dir
       if Tempfile._world_writable_and_not_sticky(File.dirname(path))
         raise ArgumentError, "parent directory is world writable but not sticky"
       end
-      unless system("rm -rf #{path.shellescape}")
-        raise "Failed to execute: rm -rf #{path.shellescape}"
+      _rmtree(path)
+    end
+  end
+
+  def self._rmtree(path)
+    if File.directory?(path)
+      Dir.entries(path).each do |entry|
+        next if entry == "." || entry == ".."
+        _rmtree(File.join(path, entry))
       end
+      Dir.rmdir(path)
+    else
+      File.unlink(path)
     end
   end
 end
