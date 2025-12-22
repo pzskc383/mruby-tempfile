@@ -10,5 +10,4 @@ MRuby::Gem::Specification.new('mruby-tempfile') do |spec|
   spec.add_dependency 'mruby-time', core: 'mruby-time'
   spec.add_dependency 'mruby-errno'
   spec.add_dependency 'mruby-process'
-  spec.add_dependency 'mruby-shellwords'
 end

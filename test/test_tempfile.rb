@@ -68,19 +68,21 @@ assert('Dir.mktmpdir') do
       assert_equal tmpdir, File.dirname(d)
     }
 
-    File.chmod 0770, tmpdir
-    assert_nothing_raised("parent dir can be group writable") do
-      Dir.mktmpdir(nil, tmpdir) {}
-    end
+    if File::PATH_SEPARATOR != ";"
+      File.chmod 0770, tmpdir
+      assert_nothing_raised("parent dir can be group writable") do
+        Dir.mktmpdir(nil, tmpdir) {}
+      end
 
-    File.chmod 0777, tmpdir
-    assert_raise(ArgumentError, "parent dir should not be world writable") do
-      Dir.mktmpdir(nil, tmpdir) {}
-    end
+      File.chmod 0777, tmpdir
+      assert_raise(ArgumentError, "parent dir should not be world writable") do
+        Dir.mktmpdir(nil, tmpdir) {}
+      end
 
-    File.chmod 01777, tmpdir
-    assert_nothing_raised("parent dir can be world writable if it is sticky") do
-      Dir.mktmpdir(nil, tmpdir) {}
+      File.chmod 01777, tmpdir
+      assert_nothing_raised("parent dir can be world writable if it is sticky") do
+        Dir.mktmpdir(nil, tmpdir) {}
+      end
     end
   }
 end

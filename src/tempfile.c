@@ -82,6 +82,9 @@ mrb_tempfile_getpid(mrb_state *mrb, mrb_value self)
 mrb_value
 mrb_tempfile_world_writable_and_not_sticky(mrb_state *mrb, mrb_value self)
 {
+#ifdef _WIN32
+  return mrb_false_value();
+#else
   struct stat sb;
   char *cpath;
 
@@ -94,6 +97,7 @@ mrb_tempfile_world_writable_and_not_sticky(mrb_state *mrb, mrb_value self)
   } else {
     return mrb_false_value();
   }
+#endif
 }
 
 void
