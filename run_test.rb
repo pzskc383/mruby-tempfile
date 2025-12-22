@@ -33,6 +33,7 @@ MRuby::Build.new do |conf|
   if process_repo && !process_repo.empty?
     conf.gem github: process_repo
   end
+  conf.disable_gem 'mruby-onig-regexp'
 
   conf.enable_test
 end
