@@ -12,9 +12,9 @@ if __FILE__ == $0
   build_args = ['all', 'test']  if build_args.nil? or build_args.empty?
   config_path = File.expand_path(__FILE__)
 
-  Dir.mkdir 'tmp'  unless File.exist?('tmp')
+  Dir.mkdir 'tmp'  unless Dir.exist?('tmp')
   unless File.exist?(dir)
-    system "git clone #{repository} #{dir}"
+    system('git', 'clone', repository, dir) || exit(false)
   end
 
   result = Dir.chdir(dir) do
@@ -26,9 +26,12 @@ end
 
 MRuby::Build.new do |conf|
   toolchain :gcc
-  conf.gembox 'default'
 
   conf.gem File.expand_path(File.dirname(__FILE__))
+  process_repo = ENV['MRUBY_PROCESS_REPO']
+  if process_repo && !process_repo.empty?
+    conf.gem github: process_repo
+  end
 
   conf.enable_test
 end
