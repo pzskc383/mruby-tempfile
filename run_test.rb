@@ -33,7 +33,9 @@ MRuby::Build.new do |conf|
   if process_repo && !process_repo.empty?
     conf.gem github: process_repo
   end
-  conf.disable_gem 'mruby-onig-regexp'
+  if conf.respond_to?(:gems) && conf.gems.respond_to?(:delete_if)
+    conf.gems.delete_if { |g| g.name == 'mruby-onig-regexp' }
+  end
 
   conf.enable_test
 end
