@@ -26,15 +26,11 @@ end
 
 MRuby::Build.new do |conf|
   toolchain :gcc
-  conf.gembox 'default'
 
   conf.gem File.expand_path(File.dirname(__FILE__))
   process_repo = ENV['MRUBY_PROCESS_REPO']
   if process_repo && !process_repo.empty?
     conf.gem github: process_repo
-  end
-  if conf.respond_to?(:gems) && conf.gems.respond_to?(:delete_if)
-    conf.gems.delete_if { |g| g.name == 'mruby-onig-regexp' }
   end
 
   conf.enable_test
